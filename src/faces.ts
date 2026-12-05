@@ -1,23 +1,26 @@
 /**
  * Previews for the watch's face numbers (backgroundStyle), as tested on this
  * watch on 1 Dec 2026:
- *   1-7   fixed Titan designs (original app's setting_watch_face_01..07)
+ *   1-7   fixed designs
  *   8-11  custom (photo) faces
  *   12,13 repeat faces 6 and 7
- *   14    the black / red Titan design (setting_watch_face_08)
+ *   14    the black / red design
  *   15    does nothing - not offered
+ *
+ * The images are our own photographs of each face on the watch, selected one
+ * at a time from this app - not artwork taken from anyone else's app.
  */
 /* eslint-disable @typescript-eslint/no-var-requires */
 const FIXED = [
-  require('../assets/faces/face_01.png'),
-  require('../assets/faces/face_02.png'),
-  require('../assets/faces/face_03.png'),
-  require('../assets/faces/face_04.png'),
-  require('../assets/faces/face_05.png'),
-  require('../assets/faces/face_06.png'),
-  require('../assets/faces/face_07.png'),
+  require('../assets/faces/face_01.jpg'),
+  require('../assets/faces/face_02.jpg'),
+  require('../assets/faces/face_03.jpg'),
+  require('../assets/faces/face_04.jpg'),
+  require('../assets/faces/face_05.jpg'),
+  require('../assets/faces/face_06.jpg'),
+  require('../assets/faces/face_07.jpg'),
 ];
-const BLACK_RED = require('../assets/faces/face_titan_black_red.png');
+const BLACK_RED = require('../assets/faces/face_titan_black_red.jpg');
 
 /** Face numbers that hold custom (photo) faces. */
 export const CUSTOM_FACES = [8, 9, 10, 11];

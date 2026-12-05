@@ -1050,3 +1050,10 @@ in C4.
   new photo changed the picture shown for C4. Previews are now one file per
   image (`photo_face_preview_<crc>.png`); slot tracking restarted clean
   (`customFaces2`), so slots sent before this show "Custom" until replaced.
+
+**Previews replaced with our own photographs (5 Dec 2026):** the preview
+images had been lifted from the original app's resources, which is someone
+else's artwork and not publishable. Each face is now a photograph of the watch
+showing it, taken one at a time from this app, cropped to the dial and saved
+at 240 px (`assets/faces/*.jpg`, 128 KB in all). The eighth photo was taken
+with the watch sideways and is rotated upright.
