@@ -1,0 +1,147 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Health Connect's client library asks for API 26; it is only used
+         after a runtime check, so older phones simply never reach it. -->
+    <uses-sdk tools:overrideLibrary="androidx.health.connect.client" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
+    <!-- Android 12+ splits Bluetooth into scan and connect permissions.
+         neverForLocation keeps this app out of the location permission. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Pre-12 devices need the old permissions, and scanning needed location. -->
+    <uses-permission android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <!-- Location: Bluetooth scanning on Android 11 and older, and walk
+         tracking with the phone's GPS on every version. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Background sync and walk recording run as foreground services. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
+    <!-- Health Connect: write-only copies of steps, heart rate and sleep. -->
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_SLEEP" />
+
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
+
+    <!-- The watch's shutter button takes a photo on the phone. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Find my phone: vibrate alongside the alarm sound. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Answer / reject a ringing call from the watch (0xDC). -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <!-- Ask to be left out of battery optimisation, so background work is not frozen. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Android 13+: the "watch shutter pressed" notification shown when the
+         camera cannot open because the app is in the background. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+
+    <application
+      android:name=".MainApplication"
+      android:label="@string/app_name"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher_round"
+      android:allowBackup="false"
+      android:theme="@style/AppTheme"
+      android:usesCleartextTraffic="${usesCleartextTraffic}"
+      android:supportsRtl="true">
+      <activity
+        android:name=".MainActivity"
+        android:label="@string/app_name"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+        <!-- Health Connect (Android 13 and older) shows the app's privacy note from here. -->
+        <intent-filter>
+            <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+        </intent-filter>
+      </activity>
+
+      <!-- Health Connect (Android 14+) links to the app's permission usage here. -->
+      <activity-alias
+        android:name="ViewPermissionUsageActivity"
+        android:exported="true"
+        android:targetActivity=".MainActivity"
+        android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+        <intent-filter>
+          <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+          <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+        </intent-filter>
+      </activity-alias>
+
+      <!-- Home-screen widget: today's steps, heart rate and sleep. -->
+      <receiver
+        android:name=".StepsWidget"
+        android:label="Titan Watch steps"
+        android:exported="false">
+        <intent-filter>
+          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/steps_widget_info" />
+      </receiver>
+
+      <!-- Keeps the app alive so the watch keeps syncing with the app closed. -->
+      <service
+        android:name=".SyncService"
+        android:exported="false"
+        android:foregroundServiceType="connectedDevice" />
+
+      <!-- Records a walk with the phone's GPS. -->
+      <service
+        android:name=".WalkService"
+        android:exported="false"
+        android:foregroundServiceType="location" />
+
+      <!-- The camera screen the watch's shutter button opens. singleTop so a
+           second press reuses the open screen instead of stacking another. -->
+      <activity
+        android:name=".CameraActivity"
+        android:theme="@style/AppTheme"
+        android:launchMode="singleTop"
+        android:screenOrientation="portrait"
+        android:configChanges="orientation|screenSize|keyboardHidden"
+        android:exported="false" />
+
+      <!-- The Stop button on the "watch is looking for this phone" alert. -->
+      <receiver
+        android:name=".PhoneFinderStopReceiver"
+        android:exported="false" />
+
+      <!-- Captures phone notifications so they can be pushed to the watch.
+           Needs notification access, granted by the user in system settings;
+           there is no runtime-permission dialog for it. -->
+      <service
+        android:name=".NotificationListener"
+        android:label="Titan Watch notifications"
+        android:exported="false"
+        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+        <intent-filter>
+          <action android:name="android.service.notification.NotificationListenerService" />
+        </intent-filter>
+      </service>
+    </application>
+</manifest>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Titan Watch</string>
+    <string name="widget_description">Steps, heart rate and sleep from your watch</string>
+</resources>
