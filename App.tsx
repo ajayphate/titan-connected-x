@@ -2221,7 +2221,7 @@ function AppScreen() {
                 }}
                 onSubmitEditing={() => void sendWeather('city changed', ready)}
                 returnKeyType="search"
-                placeholder="Your city, e.g. Pune"
+                placeholder="Your city"
                 placeholderTextColor={theme.dim}
                 autoCapitalize="words"
                 style={{flex: 1, color: theme.text, fontSize: 15, fontWeight: '600', paddingVertical: 8}}
